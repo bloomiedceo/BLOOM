@@ -290,13 +290,13 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $$
   select exists (
     select 1 from public.circle_members cm
     where cm.circle_id = target_circle_id
       and cm.user_id = (select auth.uid())
   );
-$;
+$$;
 revoke all on function public.bloom_is_circle_member(uuid) from public, anon;
 grant execute on function public.bloom_is_circle_member(uuid) to anon, authenticated;
 
@@ -306,14 +306,14 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $$
   select (select auth.uid()) is not null
     and exists (
       select 1 from public.blocked_users b
       where (b.blocker_id = (select auth.uid()) and b.blocked_id = target_user_id)
          or (b.blocker_id = target_user_id and b.blocked_id = (select auth.uid()))
     );
-$;
+$$;
 revoke all on function public.bloom_is_blocked(uuid) from public;
 grant execute on function public.bloom_is_blocked(uuid) to anon, authenticated;
 
@@ -324,7 +324,7 @@ returns uuid
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   caller_id uuid := auth.uid();
   pair_key text;
@@ -350,7 +350,7 @@ begin
   on conflict (circle_id,user_id) do nothing;
   return circle_id;
 end;
-$;
+$$;
 revoke all on function public.bloom_create_dm(uuid) from public, anon;
 grant execute on function public.bloom_create_dm(uuid) to authenticated;
 
